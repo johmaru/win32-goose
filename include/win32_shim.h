@@ -794,6 +794,20 @@ uint8_t w32_http_poll_async(
 );
 void w32_http_cancel_all_async(void);
 
+/* crypto lane (src/win32_crypto.c) */
+uint8_t w32_hash_sha256(w32_bytes data, gs_rref out);
+uint8_t w32_hash_sha1(w32_bytes data, gs_rref out);
+uint8_t w32_random_bytes(w32_mut_bytes buf, uint32_t *out_filled);
+uint8_t w32_dpapi_protect(w32_bytes data, gs_rref out);
+uint8_t w32_dpapi_unprotect(w32_bytes data, gs_rref out);
+uint64_t w32_cert_store_open(w32_bytes system_name);
+uint8_t w32_cert_store_count(uint64_t store, uint32_t *out_count);
+uint8_t w32_cert_subject_at(uint64_t store, uint32_t index, gs_rref out);
+uint8_t w32_cert_store_close(uint64_t store);
+uint8_t w32_cred_set(w32_bytes target, w32_bytes user, w32_bytes password);
+uint8_t w32_cred_get(w32_bytes target, gs_rref out);
+uint8_t w32_cred_delete(w32_bytes target, uint32_t cred_type);
+
 #ifdef __cplusplus
 }
 #endif
