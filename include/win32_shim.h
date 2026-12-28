@@ -794,6 +794,27 @@ uint8_t w32_http_poll_async(
 );
 void w32_http_cancel_all_async(void);
 
+/* print_font lane (src/win32_print_font.c) */
+uint8_t w32_pf_printer_count(uint32_t *out_count);
+uint8_t w32_pf_printer_name_at(int32_t index, gs_rref out);
+uint8_t w32_pf_get_default_printer(gs_rref out);
+uint64_t w32_pf_open_printer_by_name(w32_bytes name);
+uint8_t w32_pf_close_printer(uint64_t hprinter);
+uint8_t w32_pf_printer_status_by_name(w32_bytes name, uint32_t *out_status);
+uint8_t w32_pf_enum_font_families(gs_rref out);
+uint8_t w32_pf_add_font_resource(w32_bytes path);
+uint8_t w32_pf_remove_font_resource(w32_bytes path);
+uint64_t w32_pf_create_simple_font(int32_t height, int32_t weight, uint8_t italic, w32_bytes face);
+uint8_t w32_pf_delete_font(uint64_t hfont);
+uint64_t w32_pf_create_compatible_dc(uint64_t src_hdc);
+uint8_t w32_pf_delete_dc(uint64_t hdc);
+uint8_t w32_pf_bit_blt(
+    uint64_t dst_hdc, int32_t x, int32_t y, int32_t w, int32_t h,
+    uint64_t src_hdc, int32_t sx, int32_t sy, uint32_t rop
+);
+uint8_t w32_pf_pat_blt(uint64_t hdc, int32_t x, int32_t y, int32_t w, int32_t h, uint32_t rop);
+uint8_t w32_pf_select_font(uint64_t hdc, uint64_t hfont, uint64_t *out_prev);
+
 #ifdef __cplusplus
 }
 #endif
