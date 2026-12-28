@@ -211,6 +211,14 @@ typedef struct {
     uint8_t truncated;
 } w32_http_async_meta;
 
+/* process_sec lane */
+typedef struct {
+    uint32_t code;
+    uint32_t pid;
+    uint32_t tid;
+    uint64_t addr;
+} w32_debug_event;
+
 #pragma pack(pop)
 
 /* DPI awareness (Per-Monitor V2 when available). */
@@ -793,6 +801,22 @@ uint8_t w32_http_poll_async(
     gs_rref out_final_url
 );
 void w32_http_cancel_all_async(void);
+
+/* process_sec lane (src/win32_process_sec.c) */
+uint64_t w32_open_process(uint32_t access, uint32_t pid);
+uint8_t w32_read_process_memory(uint64_t hproc, uint64_t addr, w32_mut_bytes buf, uint32_t *out_read);
+uint8_t w32_write_process_memory(uint64_t hproc, uint64_t addr, w32_bytes data, uint32_t *out_written);
+uint8_t w32_debug_active_process(uint32_t pid);
+uint8_t w32_debug_stop_process(uint32_t pid);
+uint8_t w32_wait_debug_event(uint32_t timeout_ms, w32_debug_event *out);
+uint64_t w32_create_job_object(w32_bytes name);
+uint8_t w32_assign_process_to_job(uint64_t job, uint64_t hproc);
+uint8_t w32_set_job_memory_limit(uint64_t job, uint64_t bytes);
+uint8_t w32_open_process_token(uint64_t hproc, uint32_t access, uint64_t *out_token);
+uint8_t w32_token_is_elevated(uint64_t token, uint8_t *out_elevated);
+int32_t w32_enable_token_privilege(uint64_t token, w32_bytes name, uint8_t enable);
+uint8_t w32_get_file_owner(w32_bytes path, gs_rref out);
+uint8_t w32_get_security_descriptor_size(w32_bytes path, uint32_t *out_size);
 
 #ifdef __cplusplus
 }

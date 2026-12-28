@@ -1,0 +1,42 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  win32-tests:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Goose v2026.6
+        shell: pwsh
+        run: |
+          $url = "https://github.com/aardappel/goose/releases/download/v2026.6/goose-v2026.6-windows-x64.zip"
+          Invoke-WebRequest -Uri $url -OutFile goose.zip
+          Expand-Archive goose.zip -DestinationPath .
+          $gooseDir = Join-Path (Get-Location) "goose-v2026.6-windows-x64"
+          echo "$gooseDir" >> $env:GITHUB_PATH
+          & "$gooseDir\goose.exe" --version
+
+      - name: Build Win32 test suite
+        shell: pwsh
+        run: goose build -o win32_test.exe test/win32_test.goose
+
+      - name: Run Win32 test suite
+        shell: pwsh
+        run: .\win32_test.exe
+
+      - name: Build process_sec lane test
+        shell: pwsh
+        run: goose build -o process_sec_test.exe test/win32_process_sec_test.goose
+
+      - name: Run process_sec lane test
+        shell: pwsh
+        run: .\process_sec_test.exe
