@@ -794,6 +794,16 @@ uint8_t w32_http_poll_async(
 );
 void w32_http_cancel_all_async(void);
 
+/* async_io lane (src/win32_async_io.c). */
+uint64_t w32_aio_thread_create_sleeper(uint32_t delay_ms, uint32_t *out_thread_id);
+uint8_t w32_aio_thread_exit_code(uint64_t hthread, uint32_t *out_code);
+uint64_t w32_aio_create_iocp(int32_t max_threads);
+uint8_t w32_aio_iocp_post(uint64_t port, uint64_t key, uint32_t bytes, uint64_t overlapped_id);
+uint8_t w32_aio_iocp_get(uint64_t port, uint32_t timeout_ms, uint64_t *out_key, uint32_t *out_bytes, uint64_t *out_id);
+uint64_t w32_aio_create_file_async(w32_bytes path);
+uint8_t w32_aio_async_write(uint64_t hfile, int64_t offset, w32_bytes data, uint32_t *out_written);
+uint8_t w32_aio_async_read(uint64_t hfile, int64_t offset, w32_mut_bytes buf, uint32_t *out_read);
+
 #ifdef __cplusplus
 }
 #endif

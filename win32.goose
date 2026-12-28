@@ -31,6 +31,7 @@ import audio;
 import video;
 import wic;
 import webview;
+import async_io;
 
 // --- Thin C shim bindings (src/win32_shim.c) --------------------------------
 
