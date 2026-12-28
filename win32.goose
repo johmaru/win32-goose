@@ -31,6 +31,13 @@ import audio;
 import video;
 import wic;
 import webview;
+import async_io;
+import process_sec;
+import system_admin;
+import input_dev;
+import print_font;
+import shell_ole;
+import crypto;
 
 // --- Thin C shim bindings (src/win32_shim.c) --------------------------------
 
