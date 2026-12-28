@@ -31,6 +31,7 @@ import audio;
 import video;
 import wic;
 import webview;
+import system_admin;
 
 // --- Thin C shim bindings (src/win32_shim.c) --------------------------------
 

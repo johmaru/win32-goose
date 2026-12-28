@@ -4,6 +4,8 @@
 #include <stdint.h>
 #include "goose.h"
 
+uint8_t w32_adm_close_service_handle(uint64_t handle);
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -793,6 +795,23 @@ uint8_t w32_http_poll_async(
     gs_rref out_final_url
 );
 void w32_http_cancel_all_async(void);
+
+/* system_admin lane (src/win32_system_admin.c) */
+uint64_t w32_adm_open_sc_manager(void);
+uint8_t w32_adm_enum_service_names(uint64_t mgr, gs_rref out);
+uint8_t w32_adm_query_service(w32_bytes name, uint32_t *out_state, uint32_t *out_start_type);
+uint8_t w32_adm_start_service(w32_bytes name, uint32_t *out_error);
+uint8_t w32_adm_stop_service(w32_bytes name, uint32_t *out_error);
+uint64_t w32_adm_eventlog_open(w32_bytes source);
+uint8_t w32_adm_eventlog_record_count(uint64_t heventlog, uint32_t *out_count, uint32_t *out_oldest);
+uint8_t w32_adm_get_locale_string(uint32_t lcid, uint32_t lct_name_type, gs_rref out);
+uint8_t w32_adm_get_locale_english_language(uint32_t lcid, gs_rref out);
+uint32_t w32_adm_user_lang_id(void);
+uint8_t w32_adm_get_timezone_bias(int32_t *out_bias_minutes);
+uint8_t w32_adm_get_timezone_standard_name(gs_rref out);
+uint8_t w32_adm_get_file_version(w32_bytes path, uint32_t *out_major, uint32_t *out_minor, uint32_t *out_build, uint32_t *out_revision);
+uint8_t w32_adm_task_scheduler_task_count(int32_t *out_count);
+uint8_t w32_adm_wmi_process_names(gs_rref out);
 
 #ifdef __cplusplus
 }

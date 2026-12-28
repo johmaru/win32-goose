@@ -31,6 +31,7 @@ c_sources_windows = [
     "src/win32_video.c",
     "src/win32_wic.c",
     "src/win32_webview.c",
+    "src/win32_system_admin.c",
 ];
 c_include = ["include"];
 c_libs_windows = [
