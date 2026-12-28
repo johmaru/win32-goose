@@ -211,6 +211,15 @@ typedef struct {
     uint8_t truncated;
 } w32_http_async_meta;
 
+/* input_dev lane */
+typedef struct {
+    uint32_t kind;
+    uint32_t vk_or_button;
+    int32_t x;
+    int32_t y;
+    uint32_t flags;
+} w32_hook_event;
+
 #pragma pack(pop)
 
 /* DPI awareness (Per-Monitor V2 when available). */
@@ -793,6 +802,24 @@ uint8_t w32_http_poll_async(
     gs_rref out_final_url
 );
 void w32_http_cancel_all_async(void);
+
+/* input_dev lane (src/win32_input_dev.c) */
+uint8_t w32_in_install_keyboard_hook(void);
+uint8_t w32_in_install_mouse_hook(void);
+void w32_in_uninstall_hooks(void);
+uint8_t w32_in_poll_hook_event(w32_hook_event *out);
+void w32_in_pump_messages_brief(uint32_t ms);
+uint8_t w32_in_send_key(uint32_t vk, uint8_t down);
+uint8_t w32_in_send_mouse_move(int32_t x, int32_t y);
+uint8_t w32_in_raw_device_count(uint32_t *out_count);
+uint8_t w32_in_raw_device_name(uint32_t index, gs_rref out);
+uint8_t w32_in_raw_device_type(uint32_t index, uint32_t *out_type);
+uint8_t w32_in_hid_device_count(uint32_t *out_count);
+uint8_t w32_in_register_touch_window(uint64_t hwnd, uint32_t flags);
+uint8_t w32_in_touch_supported(void);
+uint8_t w32_in_bluetooth_radio_count(uint32_t *out_count);
+uint8_t w32_in_camera_count(uint32_t *out_count);
+uint8_t w32_in_camera_name(uint32_t index, gs_rref out);
 
 #ifdef __cplusplus
 }
