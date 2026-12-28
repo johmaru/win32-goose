@@ -211,6 +211,23 @@ typedef struct {
     uint8_t truncated;
 } w32_http_async_meta;
 
+/* process_sec lane */
+typedef struct {
+    uint32_t code;
+    uint32_t pid;
+    uint32_t tid;
+    uint64_t addr;
+} w32_debug_event;
+
+/* input_dev lane */
+typedef struct {
+    uint32_t kind;
+    uint32_t vk_or_button;
+    int32_t x;
+    int32_t y;
+    uint32_t flags;
+} w32_hook_event;
+
 #pragma pack(pop)
 
 /* DPI awareness (Per-Monitor V2 when available). */
@@ -793,6 +810,128 @@ uint8_t w32_http_poll_async(
     gs_rref out_final_url
 );
 void w32_http_cancel_all_async(void);
+
+/* async_io lane (src/win32_async_io.c). */
+uint64_t w32_aio_thread_create_sleeper(uint32_t delay_ms, uint32_t *out_thread_id);
+uint8_t w32_aio_thread_exit_code(uint64_t hthread, uint32_t *out_code);
+uint64_t w32_aio_create_iocp(int32_t max_threads);
+uint8_t w32_aio_iocp_post(uint64_t port, uint64_t key, uint32_t bytes, uint64_t overlapped_id);
+uint8_t w32_aio_iocp_get(uint64_t port, uint32_t timeout_ms, uint64_t *out_key, uint32_t *out_bytes, uint64_t *out_id);
+uint64_t w32_aio_create_file_async(w32_bytes path);
+uint8_t w32_aio_async_write(uint64_t hfile, int64_t offset, w32_bytes data, uint32_t *out_written);
+uint8_t w32_aio_async_read(uint64_t hfile, int64_t offset, w32_mut_bytes buf, uint32_t *out_read);
+
+
+/* process_sec lane (src/win32_process_sec.c) */
+uint64_t w32_open_process(uint32_t access, uint32_t pid);
+uint8_t w32_read_process_memory(uint64_t hproc, uint64_t addr, w32_mut_bytes buf, uint32_t *out_read);
+uint8_t w32_write_process_memory(uint64_t hproc, uint64_t addr, w32_bytes data, uint32_t *out_written);
+uint8_t w32_debug_active_process(uint32_t pid);
+uint8_t w32_debug_stop_process(uint32_t pid);
+uint8_t w32_wait_debug_event(uint32_t timeout_ms, w32_debug_event *out);
+uint64_t w32_create_job_object(w32_bytes name);
+uint8_t w32_assign_process_to_job(uint64_t job, uint64_t hproc);
+uint8_t w32_set_job_memory_limit(uint64_t job, uint64_t bytes);
+uint8_t w32_open_process_token(uint64_t hproc, uint32_t access, uint64_t *out_token);
+uint8_t w32_token_is_elevated(uint64_t token, uint8_t *out_elevated);
+int32_t w32_enable_token_privilege(uint64_t token, w32_bytes name, uint8_t enable);
+uint8_t w32_get_file_owner(w32_bytes path, gs_rref out);
+uint8_t w32_get_security_descriptor_size(w32_bytes path, uint32_t *out_size);
+
+
+uint8_t w32_adm_close_service_handle(uint64_t handle);
+
+
+/* system_admin lane (src/win32_system_admin.c) */
+uint64_t w32_adm_open_sc_manager(void);
+uint8_t w32_adm_enum_service_names(uint64_t mgr, gs_rref out);
+uint8_t w32_adm_query_service(w32_bytes name, uint32_t *out_state, uint32_t *out_start_type);
+uint8_t w32_adm_start_service(w32_bytes name, uint32_t *out_error);
+uint8_t w32_adm_stop_service(w32_bytes name, uint32_t *out_error);
+uint64_t w32_adm_eventlog_open(w32_bytes source);
+uint8_t w32_adm_eventlog_record_count(uint64_t heventlog, uint32_t *out_count, uint32_t *out_oldest);
+uint8_t w32_adm_get_locale_string(uint32_t lcid, uint32_t lct_name_type, gs_rref out);
+uint8_t w32_adm_get_locale_english_language(uint32_t lcid, gs_rref out);
+uint32_t w32_adm_user_lang_id(void);
+uint8_t w32_adm_get_timezone_bias(int32_t *out_bias_minutes);
+uint8_t w32_adm_get_timezone_standard_name(gs_rref out);
+uint8_t w32_adm_get_file_version(w32_bytes path, uint32_t *out_major, uint32_t *out_minor, uint32_t *out_build, uint32_t *out_revision);
+uint8_t w32_adm_task_scheduler_task_count(int32_t *out_count);
+uint8_t w32_adm_wmi_process_names(gs_rref out);
+
+
+/* input_dev lane (src/win32_input_dev.c) */
+uint8_t w32_in_install_keyboard_hook(void);
+uint8_t w32_in_install_mouse_hook(void);
+void w32_in_uninstall_hooks(void);
+uint8_t w32_in_poll_hook_event(w32_hook_event *out);
+void w32_in_pump_messages_brief(uint32_t ms);
+uint8_t w32_in_send_key(uint32_t vk, uint8_t down);
+uint8_t w32_in_send_mouse_move(int32_t x, int32_t y);
+uint8_t w32_in_raw_device_count(uint32_t *out_count);
+uint8_t w32_in_raw_device_name(uint32_t index, gs_rref out);
+uint8_t w32_in_raw_device_type(uint32_t index, uint32_t *out_type);
+uint8_t w32_in_hid_device_count(uint32_t *out_count);
+uint8_t w32_in_register_touch_window(uint64_t hwnd, uint32_t flags);
+uint8_t w32_in_touch_supported(void);
+uint8_t w32_in_bluetooth_radio_count(uint32_t *out_count);
+uint8_t w32_in_camera_count(uint32_t *out_count);
+uint8_t w32_in_camera_name(uint32_t index, gs_rref out);
+
+
+/* print_font lane (src/win32_print_font.c) */
+uint8_t w32_pf_printer_count(uint32_t *out_count);
+uint8_t w32_pf_printer_name_at(int32_t index, gs_rref out);
+uint8_t w32_pf_get_default_printer(gs_rref out);
+uint64_t w32_pf_open_printer_by_name(w32_bytes name);
+uint8_t w32_pf_close_printer(uint64_t hprinter);
+uint8_t w32_pf_printer_status_by_name(w32_bytes name, uint32_t *out_status);
+uint8_t w32_pf_enum_font_families(gs_rref out);
+uint8_t w32_pf_add_font_resource(w32_bytes path);
+uint8_t w32_pf_remove_font_resource(w32_bytes path);
+uint64_t w32_pf_create_simple_font(int32_t height, int32_t weight, uint8_t italic, w32_bytes face);
+uint8_t w32_pf_delete_font(uint64_t hfont);
+uint64_t w32_pf_create_compatible_dc(uint64_t src_hdc);
+uint8_t w32_pf_delete_dc(uint64_t hdc);
+uint8_t w32_pf_bit_blt(
+    uint64_t dst_hdc, int32_t x, int32_t y, int32_t w, int32_t h,
+    uint64_t src_hdc, int32_t sx, int32_t sy, uint32_t rop
+);
+uint8_t w32_pf_pat_blt(uint64_t hdc, int32_t x, int32_t y, int32_t w, int32_t h, uint32_t rop);
+uint8_t w32_pf_select_font(uint64_t hdc, uint64_t hfont, uint64_t *out_prev);
+
+
+/* shell_ole lane (src/win32_shell_ole.c) */
+uint8_t w32_co_initialize(void);
+void w32_co_uninitialize(void);
+uint8_t w32_register_drop_target(uint64_t hwnd);
+uint8_t w32_revoke_drop_target(uint64_t hwnd);
+uint8_t w32_poll_drop_file(int32_t *out_x, int32_t *out_y, gs_rref out_path);
+uint8_t w32_assoc_query_open_command(w32_bytes ext, gs_rref out);
+uint8_t w32_is_user_admin(void);
+uint8_t w32_cmdline_to_argv(int32_t *out_count, gs_rref out_args);
+uint8_t w32_uia_available(void);
+uint8_t w32_uia_root_name(gs_rref out);
+uint64_t w32_imm_get_context(uint64_t hwnd);
+uint8_t w32_imm_release_context(uint64_t hwnd, uint64_t ctx);
+uint8_t w32_imm_get_open_status(uint64_t ctx);
+uint8_t w32_imm_set_open_status(uint64_t ctx, uint8_t open_status);
+
+
+/* crypto lane (src/win32_crypto.c) */
+uint8_t w32_hash_sha256(w32_bytes data, gs_rref out);
+uint8_t w32_hash_sha1(w32_bytes data, gs_rref out);
+uint8_t w32_random_bytes(w32_mut_bytes buf, uint32_t *out_filled);
+uint8_t w32_dpapi_protect(w32_bytes data, gs_rref out);
+uint8_t w32_dpapi_unprotect(w32_bytes data, gs_rref out);
+uint64_t w32_cert_store_open(w32_bytes system_name);
+uint8_t w32_cert_store_count(uint64_t store, uint32_t *out_count);
+uint8_t w32_cert_subject_at(uint64_t store, uint32_t index, gs_rref out);
+uint8_t w32_cert_store_close(uint64_t store);
+uint8_t w32_cred_set(w32_bytes target, w32_bytes user, w32_bytes password);
+uint8_t w32_cred_get(w32_bytes target, gs_rref out);
+uint8_t w32_cred_delete(w32_bytes target, uint32_t cred_type);
+
 
 #ifdef __cplusplus
 }

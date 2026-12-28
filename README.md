@@ -40,7 +40,14 @@ A [Goose](https://github.com/aardappel/goose) package providing Win32 API bindin
 - `types.goose` — C-ABI-compatible flat structs (`Point`, `Size`, `Rect`, `Event`, `FileInfo`, `MonitorInfo`, `GamepadState`, `AudioFormat`, `VideoInfo`, `ProcessEntry`, `PowerStatus`, etc.) and handle wrappers
 - `constants.goose` — Win32 constants (`WS_*`, `WM_*`, `SW_*`, `VK_*`, `IDC_*`, `MB_*`, `MF_*`, `TPM_*`, `DT_*`, `CF_*`, `GENERIC_*`, `FILE_*`, `WAIT_*`, `MEM_*`, `PAGE_*`, `ES_*`, `XINPUT_*`, etc.)
 - `utf16.goose` — pure Goose UTF-8 ⇔ UTF-16LE conversion helpers
-- `include/win32_shim.h`, `src/win32_*.c` — thin Win32 C shim (`shim`, `dialogs`, `io`, `sync`, `wic`, `dib`, `d3d11`, `d2d`, `gl`, `system`, `net`, `display`, `desktop`, `controls`, `game`, `audio`, `video`, `webview`)
+- `async_io.goose` — sleeper threads, I/O completion ports (IOCP), and overlapped async file I/O
+- `process_sec.goose` — process memory read/write, debug attach/wait, job objects, token elevation/privileges, file owner/security-descriptor queries
+- `system_admin.goose` — SCM services, Event Log, locale/NLS, time zone, file version info, Task Scheduler & WMI (best-effort COM)
+- `input_dev.goose` — low-level keyboard/mouse hooks + SendInput, raw-input/HID enumeration, touch registration, Bluetooth radios, Media Foundation cameras
+- `print_font.goose` — printers (lazy winspool), font enumeration/resources, compatible DCs + BitBlt/PatBlt
+- `shell_ole.goose` — OLE IDropTarget drag & drop, shell associations, CommandLineToArgvW, UI Automation availability, IME context/open status
+- `crypto.goose` — BCrypt SHA-256/SHA-1 hashing + OS random, DPAPI protect/unprotect, X.509 certificate stores, Credential Manager
+- `include/win32_shim.h`, `src/win32_*.c` — thin Win32 C shim (`shim`, `dialogs`, `io`, `sync`, `wic`, `dib`, `d3d11`, `d2d`, `gl`, `system`, `net`, `display`, `desktop`, `controls`, `game`, `audio`, `video`, `webview`, `async_io`, `process_sec`, `system_admin`, `input_dev`, `print_font`, `shell_ole`, `crypto`)
 - `examples/hello_window.goose` — interactive GDI window demo
 - `examples/menu_and_dialogs.goose` — menu bar, context menu, common dialogs, clipboard, and file I/O demo
 - `examples/controls_and_desktop.goose` — native Win32 controls, DWM dark titlebar, display info, drag & drop, and system tray demo
